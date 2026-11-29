@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -100,12 +101,14 @@ fun MindfulnessDialog(
                     MindfulnessMode.BREATHE -> {
                         BreathingPracticeView(
                             language = language,
+                            onBack = { currentMode = MindfulnessMode.CHOOSE },
                             onFinished = onDismiss
                         )
                     }
                     MindfulnessMode.GROUNDING -> {
                         GroundingPracticeView(
                             language = language,
+                            onBack = { currentMode = MindfulnessMode.CHOOSE },
                             onFinished = onDismiss
                         )
                     }
@@ -125,15 +128,15 @@ private fun MindfulnessChoiceView(
     val customColors = LocalSayItColors.current
 
     val title = when (language) {
-        AppLanguage.KYRGYZ -> "Ой коё берилди ✨"
-        AppLanguage.RUSSIAN -> "Мысль отпущена ✨"
-        AppLanguage.ENGLISH -> "Thought released ✨"
+        AppLanguage.KYRGYZ -> "Дем алуу жана тынчтык"
+        AppLanguage.RUSSIAN -> "Дыхание и спокойствие"
+        AppLanguage.ENGLISH -> "Breathing & Calm"
     }
 
     val subtitle = when (language) {
-        AppLanguage.KYRGYZ -> "Өзүңүзгө бир мүнөт бөлүп, тынчтанууну каалайсызбы?"
-        AppLanguage.RUSSIAN -> "Хочешь уделить себе минуту и закрепить спокойствие?"
-        AppLanguage.ENGLISH -> "Would you like to take a mindful minute for yourself?"
+        AppLanguage.KYRGYZ -> "Тынчтануу жана эс алуу үчүн кыска көнүгүүнү тандаңыз"
+        AppLanguage.RUSSIAN -> "Выбери короткую практику, чтобы перевести дух и снизить напряжение"
+        AppLanguage.ENGLISH -> "Choose a short practice to catch your breath and ease tension"
     }
 
     val breatheTitle = when (language) {
@@ -160,10 +163,10 @@ private fun MindfulnessChoiceView(
         AppLanguage.ENGLISH -> "Return to the present moment"
     }
 
-    val notNowText = when (language) {
-        AppLanguage.KYRGYZ -> "Эми эмес"
-        AppLanguage.RUSSIAN -> "Не сейчас"
-        AppLanguage.ENGLISH -> "Not now"
+    val closeText = when (language) {
+        AppLanguage.KYRGYZ -> "Жабуу"
+        AppLanguage.RUSSIAN -> "Закрыть"
+        AppLanguage.ENGLISH -> "Close"
     }
 
     Column(
@@ -189,13 +192,13 @@ private fun MindfulnessChoiceView(
 
             IconButton(
                 onClick = onDismiss,
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(48.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = notNowText,
+                    contentDescription = closeText,
                     tint = customColors.textSecondary,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(20.dp)
                 )
             }
         }
@@ -318,7 +321,6 @@ private fun MindfulnessChoiceView(
             }
         }
 
-        // "Not now" button (5.1: Always visible)
         OutlinedButton(
             onClick = onDismiss,
             shape = RoundedCornerShape(20.dp),
@@ -328,11 +330,11 @@ private fun MindfulnessChoiceView(
             border = androidx.compose.foundation.BorderStroke(1.dp, customColors.pillBorder),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp)
+                .height(48.dp)
                 .testTag("mindfulness_not_now_button")
         ) {
             Text(
-                text = notNowText,
+                text = closeText,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Medium,
                     fontSize = 14.sp
@@ -348,6 +350,7 @@ private fun MindfulnessChoiceView(
 @Composable
 private fun BreathingPracticeView(
     language: AppLanguage,
+    onBack: () -> Unit,
     onFinished: () -> Unit
 ) {
     val customColors = LocalSayItColors.current
@@ -372,6 +375,18 @@ private fun BreathingPracticeView(
         AppLanguage.KYRGYZ -> "Бүттү"
         AppLanguage.RUSSIAN -> "Закончить"
         AppLanguage.ENGLISH -> "Done"
+    }
+
+    val backLabel = when (language) {
+        AppLanguage.KYRGYZ -> "Артка"
+        AppLanguage.RUSSIAN -> "Назад"
+        AppLanguage.ENGLISH -> "Back"
+    }
+
+    val secondsUnit = when (language) {
+        AppLanguage.KYRGYZ -> "сек"
+        AppLanguage.RUSSIAN -> "сек"
+        AppLanguage.ENGLISH -> "s"
     }
 
     // Timer countdown 60 seconds
@@ -402,22 +417,52 @@ private fun BreathingPracticeView(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(24.dp),
+            .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            text = when (language) {
-                AppLanguage.KYRGYZ -> "Тынч дем алуу"
-                AppLanguage.RUSSIAN -> "Дыхание 4-6"
-                AppLanguage.ENGLISH -> "Calm Breathing"
-            },
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold,
-                color = customColors.textPrimary,
-                fontSize = 17.sp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = backLabel,
+                    tint = customColors.textSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Text(
+                text = when (language) {
+                    AppLanguage.KYRGYZ -> "Тынч дем алуу"
+                    AppLanguage.RUSSIAN -> "Дыхание 4-6"
+                    AppLanguage.ENGLISH -> "Calm Breathing"
+                },
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = customColors.textPrimary,
+                    fontSize = 17.sp
+                )
             )
-        )
+
+            IconButton(
+                onClick = onFinished,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = finishText,
+                    tint = customColors.textSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
 
         // Pulsing Circle Visual
         Box(
@@ -461,7 +506,7 @@ private fun BreathingPracticeView(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "${secondsLeft} сек",
+                    text = "$secondsLeft $secondsUnit",
                     style = MaterialTheme.typography.labelSmall.copy(
                         color = customColors.textMuted,
                         fontSize = 12.sp
@@ -479,7 +524,7 @@ private fun BreathingPracticeView(
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp)
+                .height(48.dp)
         ) {
             Text(
                 text = finishText,
@@ -498,6 +543,7 @@ private fun BreathingPracticeView(
 @Composable
 private fun GroundingPracticeView(
     language: AppLanguage,
+    onBack: () -> Unit,
     onFinished: () -> Unit
 ) {
     val customColors = LocalSayItColors.current
@@ -559,25 +605,67 @@ private fun GroundingPracticeView(
         AppLanguage.ENGLISH -> if (currentStep > 1) "Next" else "Done"
     }
 
+    val backLabel = when (language) {
+        AppLanguage.KYRGYZ -> "Артка"
+        AppLanguage.RUSSIAN -> "Назад"
+        AppLanguage.ENGLISH -> "Back"
+    }
+
+    val closeLabel = when (language) {
+        AppLanguage.KYRGYZ -> "Жабуу"
+        AppLanguage.RUSSIAN -> "Закрыть"
+        AppLanguage.ENGLISH -> "Close"
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(24.dp),
+            .padding(22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        Text(
-            text = when (language) {
-                AppLanguage.KYRGYZ -> "Заземление 5-4-3-2-1"
-                AppLanguage.RUSSIAN -> "Заземление 5-4-3-2-1"
-                AppLanguage.ENGLISH -> "5-4-3-2-1 Grounding"
-            },
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontWeight = FontWeight.Bold,
-                color = customColors.textPrimary,
-                fontSize = 17.sp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = backLabel,
+                    tint = customColors.textSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            Text(
+                text = when (language) {
+                    AppLanguage.KYRGYZ -> "Жердешүү 5-4-3-2-1"
+                    AppLanguage.RUSSIAN -> "Заземление 5-4-3-2-1"
+                    AppLanguage.ENGLISH -> "5-4-3-2-1 Grounding"
+                },
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = customColors.textPrimary,
+                    fontSize = 17.sp
+                )
             )
-        )
+
+            IconButton(
+                onClick = onFinished,
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = closeLabel,
+                    tint = customColors.textSecondary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
 
         // Large Emoji & Number
         Box(
@@ -626,14 +714,10 @@ private fun GroundingPracticeView(
                 border = androidx.compose.foundation.BorderStroke(1.dp, customColors.pillBorder),
                 modifier = Modifier
                     .weight(1f)
-                    .height(46.dp)
+                    .height(48.dp)
             ) {
                 Text(
-                    text = when (language) {
-                        AppLanguage.KYRGYZ -> "Жабуу"
-                        AppLanguage.RUSSIAN -> "Закрыть"
-                        AppLanguage.ENGLISH -> "Close"
-                    },
+                    text = closeLabel,
                     fontSize = 13.5.sp
                 )
             }
@@ -653,7 +737,7 @@ private fun GroundingPracticeView(
                 ),
                 modifier = Modifier
                     .weight(1f)
-                    .height(46.dp)
+                    .height(48.dp)
             ) {
                 Text(
                     text = nextText,

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -42,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Air
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -245,12 +247,14 @@ fun SayItScreen(
 
                     // --- IDLE STATE: Serene empty void (no input field in the middle) ---
                     if (state.releaseStage == 0) {
+                        val idleScrollState = rememberScrollState()
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
+                                .verticalScroll(idleScrollState)
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
                                 .offset { IntOffset(0, dragOffsetY.value.roundToInt()) }
                                 .alpha(swipeAlpha)
                                 .pointerInput(state.text, state.hasRecording) {
@@ -308,6 +312,41 @@ fun SayItScreen(
                                 ),
                                 modifier = Modifier.widthIn(max = 320.dp)
                             )
+
+                            Spacer(modifier = Modifier.height(22.dp))
+
+                            // On-demand Breathing & Mindfulness feature button
+                            Surface(
+                                shape = RoundedCornerShape(24.dp),
+                                color = customColors.pillBackground,
+                                border = BorderStroke(1.dp, customColors.pillBorder),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(24.dp))
+                                    .clickable { viewModel.openMindfulnessDialog() }
+                                    .testTag("breathing_exercises_button")
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Air,
+                                        contentDescription = strings.breathingExercises,
+                                        tint = customColors.releaseButtonColor,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = strings.breathingExercises,
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            color = customColors.textPrimary,
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 14.sp
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -471,7 +510,7 @@ fun SayItScreen(
         )
     }
 
-    // Modal Post-Release Mindfulness Dialog (5.1)
+    // On-demand Breathing & Mindfulness Dialog
     if (state.showMindfulnessDialog) {
         MindfulnessDialog(
             language = state.currentLanguage,
@@ -506,6 +545,7 @@ fun SayItScreen(
             strings = strings,
             onLanguageSelected = { viewModel.setLanguage(it) },
             onThemeModeSelected = { viewModel.setThemeMode(it) },
+            onOpenBreathing = { viewModel.openMindfulnessDialog() },
             onOpenInfoDialog = { viewModel.openInfoDialog(it) },
             onShareApp = { viewModel.shareApp() },
             onDismiss = { viewModel.closeMenu() }

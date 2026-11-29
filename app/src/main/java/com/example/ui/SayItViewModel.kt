@@ -272,7 +272,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
                 recorderManager.wipeData()
                 _uiState.update { it.copy(releaseStage = 2, canUndoRelease = false) }
                 delay(150L)
-                wipeSentData(offerMindfulness = (category != TriggerCategory.CRISIS))
+                wipeSentData()
                 return@launch
             }
 
@@ -293,8 +293,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
             delay(500L)
 
             // Reset back to idle state with all memory permanently cleared
-            // and 5.1: Offer optional mindfulness practice
-            wipeSentData(offerMindfulness = (category != TriggerCategory.CRISIS))
+            wipeSentData()
         }
     }
 
@@ -324,7 +323,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun wipeSentData(offerMindfulness: Boolean = false) {
+    private fun wipeSentData() {
         recorderManager.wipeData()
         _uiState.update {
             it.copy(
@@ -335,8 +334,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
                 releaseStage = 0,
                 supportMessage = null,
                 isReleasing = false,
-                canUndoRelease = false,
-                showMindfulnessDialog = offerMindfulness
+                canUndoRelease = false
             )
         }
     }
@@ -348,7 +346,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
     fun skipReleaseAnimation() {
         if (!_uiState.value.isReleasing) return
         releaseJob?.cancel()
-        wipeSentData(offerMindfulness = false)
+        wipeSentData()
     }
 
     fun dismissCrisisDialog() {
@@ -361,6 +359,10 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
         val hasText = rawText.isNotEmpty()
         val hasAudio = recorderManager.hasRecording.value || recorderManager.isRecording.value
         performReleaseSequence(rawText, hasText, hasAudio, TriggerCategory.CRISIS)
+    }
+
+    fun openMindfulnessDialog() {
+        _uiState.update { it.copy(showMindfulnessDialog = true) }
     }
 
     fun dismissMindfulnessDialog() {

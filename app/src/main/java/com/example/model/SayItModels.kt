@@ -79,6 +79,7 @@ data class SayItStrings(
     val recipientPrefix: String,
     val voiceBubbleLabel: String,
     val dissolveIn2Sec: String,
+    val breathingExercises: String,
     val hotlines: List<HotlineInfo>
 )
 
@@ -134,6 +135,7 @@ object TranslationProvider {
             recipientPrefix = "Кимге:",
             voiceBubbleLabel = "• Үн билдирүү",
             dissolveIn2Sec = "✦ 2 секундда биротоло жок болот",
+            breathingExercises = "Дем алуу көнүгүүлөрү",
             // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
                 HotlineInfo("112", "112 — Бирдиктүү куткаруу кызматы", "Өзгөчө кырдаал: куткаруучулар, тез жардам, милиция"),
@@ -192,6 +194,7 @@ object TranslationProvider {
             recipientPrefix = "Кому:",
             voiceBubbleLabel = "• Голосовое",
             dissolveIn2Sec = "✦ Растворится навсегда через 2 сек",
+            breathingExercises = "Дыхательные упражнения",
             // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
                 HotlineInfo("112", "112 — Единая служба спасения", "Экстренная помощь: спасатели, скорая, полиция"),
@@ -250,6 +253,7 @@ object TranslationProvider {
             recipientPrefix = "To:",
             voiceBubbleLabel = "• Voice",
             dissolveIn2Sec = "✦ Dissolves forever in 2 sec",
+            breathingExercises = "Breathing exercises",
             // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
                 HotlineInfo("112", "112 — Emergency Services", "General emergency: rescue, medical, police"),
