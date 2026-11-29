@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SayIt</string>
+    <string name="quick_tile_label">SayIt</string>
+    <string name="shortcut_express_short">Выговориться</string>
+    <string name="shortcut_express_long">Выговориться в SayIt</string>
+
+    <string name="recipient_label">кому — напиши сам(а)</string>
+    <string name="void_badge">В ПУСТОТУ</string>
+    <string name="quiet_title">Здесь пока тихо</string>
+    <string name="quiet_subtitle">Напиши или запиши то, что держишь в себе, — и отпусти. Сообщение растворится само.</string>
+    <string name="placeholder">Скажи вслух то, что держишь в себе…\nхоть одно слово, хоть крик.</string>
+    <string name="hint_text">Здесь всё временно. Выскажитесь, а затем отпустите.</string>
+    <string name="release_button">Отпустить</string>
+    <string name="thought_released">Мысль отпущена ✨</string>
+    <string name="recording">запись</string>
+    <string name="record_voice">Записать голос</string>
+    <string name="stop_recording">Остановить</string>
+    <string name="play">Воспроизвести</string>
+    <string name="pause">Пауза</string>
+    <string name="rerecord">Перезаписать</string>
+    <string name="delete_recording">Удалить</string>
+    <string name="empty_warning">Напишите или надиктуйте что-нибудь…</string>
+    <string name="disclaimer_title">Дисклеймер</string>
+    <string name="disclaimer_body">SayIt не является медицинской, психологической или психотерапевтической помощью.\n\nВсё, что ты пишешь или записываешь, существует только на этом устройстве и полностью исчезает после нажатия «Отпустить».\n\nМы никуда не сохраняем твои мысли. Здесь нет аккаунтов и истории.</string>
+    <string name="disclaimer_button">Понятно, начинаем</string>
+    <string name="menu_title">Меню</string>
+    <string name="language_label">Язык</string>
+    <string name="theme_label">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="how_to_use">Как пользоваться</string>
+    <string name="how_to_use_body">1. Изложите свои мысли, переживания или обиды текстом или надиктуйте в микрофон.\n\n2. Нажмите кнопку «Отпустить» или смахните облачко вверх.\n\n3. Контент плавно растворится, унося напряжение. Никаких следов не останется.</string>
+    <string name="about_app">SayIt — одна задача</string>
+    <string name="about_app_body">Написать или проговорить то, что не можешь сказать вслух — воображаемому адресату — и отпустить это. Сообщение растворяется через пару секунд.\n\nНикакого сохранения, истории, аккаунтов, аналитики.\n\nНапиши — и отпусти.\n\nДля людей 18–40 с высокой тревожностью и склонностью к руминации — тем, кто часто «проглатывает» слова. И тем, кто бросал дневники, потому что «потом стыдно перечитывать».</string>
+    <string name="support">Поддержка</string>
+    <string name="support_intro">Если внутри тяжело долго и не отпускает — поговори с кем-то, кто умеет слушать.</string>
+    <string name="support_quote">Иногда «отпустить» — это тоже про то, чтобы попросить о помощи вслух. Ты имеешь на это право.</string>
+    <string name="support_write_team">Написать команде</string>
+    <string name="close_button">Закрыть</string>
+    <string name="share_app">Поделиться приложением</string>
+    <string name="share_content">SayIt — тихое и спокойное место, чтобы высказаться и отпустить мысли.</string>
+    <string name="mic_permission_required">Для записи голоса требуется доступ к микрофону</string>
+    <string name="max_duration_reached">Достигнут лимит записи (2 минуты)</string>
+    <string name="volume_label">Громкость</string>
+    <string name="change_recipient">Изменить адресата</string>
+    <string name="clear_text">Очистить текст</string>
+    <string name="close">Закрыть</string>
+
+    <plurals name="characters_count">
+        <item quantity="one">%d символ</item>
+        <item quantity="few">%d символа</item>
+        <item quantity="many">%d символов</item>
+        <item quantity="other">%d символа</item>
+    </plurals>
+</resources>

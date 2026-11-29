@@ -17,12 +17,12 @@ import com.example.model.ThemeMode
 import com.example.model.TranslationProvider
 import com.example.model.TriggerCategory
 import com.example.model.TriggerSystem
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -38,7 +38,8 @@ data class SayItUiState(
     val amplitudes: List<Float> = List(28) { 0.15f },
     val volume: Float = 1.0f,
     val isReleasing: Boolean = false,
-    val releaseStage: Int = 0, // 0: idle, 1: messenger bubble visible for 2s, 2: smooth dissolve, 3: supportive message, 4: fade message
+    val releaseStage: Int = 0, // 0: idle, 1: messenger bubble 2s, 2: smooth dissolve, 3: supportive message, 4: fade message
+    val canUndoRelease: Boolean = false,
     val sentText: String? = null,
     val sentHasAudio: Boolean = false,
     val sentDurationSeconds: Int = 0,
@@ -52,6 +53,8 @@ data class SayItUiState(
     val currentLanguage: AppLanguage = AppLanguage.RUSSIAN,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val showDisclaimer: Boolean = false,
+    val showCrisisDialog: Boolean = false,
+    val showMindfulnessDialog: Boolean = false,
     val showMenu: Boolean = false,
     val activeInfoDialog: InfoDialogType? = null,
     val toastMessage: String? = null
@@ -61,20 +64,8 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
     private val prefs = application.getSharedPreferences("sayit_prefs", Context.MODE_PRIVATE)
     val recorderManager = AudioRecorderManager(application)
 
-    private val _text = MutableStateFlow("")
-    private val _isReleasing = MutableStateFlow(false)
-    private val _releaseStage = MutableStateFlow(0)
-    private val _sentText = MutableStateFlow<String?>(null)
-    private val _sentHasAudio = MutableStateFlow(false)
-    private val _sentDurationSeconds = MutableStateFlow(0)
-    private val _sentTime = MutableStateFlow("")
-    private val _supportMessage = MutableStateFlow<String?>(null)
-    private val _activeTriggerCategory = MutableStateFlow(TriggerCategory.NEUTRAL)
-    private val _shakeTrigger = MutableStateFlow(0L)
-
     private val savedLangCode = prefs.getString("key_language", AppLanguage.RUSSIAN.code) ?: AppLanguage.RUSSIAN.code
     private val initialLang = AppLanguage.values().firstOrNull { it.code == savedLangCode } ?: AppLanguage.RUSSIAN
-    private val _currentLanguage = MutableStateFlow(initialLang)
 
     private val defaultRecipient = when (initialLang) {
         AppLanguage.KYRGYZ -> "Ааламга"
@@ -82,134 +73,76 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
         AppLanguage.ENGLISH -> "Into the void"
     }
     private val savedRecipient = prefs.getString("key_recipient", defaultRecipient) ?: defaultRecipient
-    private val _recipient = MutableStateFlow(savedRecipient)
-    private val _sentRecipient = MutableStateFlow(savedRecipient)
-    private val _showRecipientPicker = MutableStateFlow(false)
 
     private val savedTheme = prefs.getString("key_theme", ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
     private val initialTheme = try { ThemeMode.valueOf(savedTheme) } catch (e: Exception) { ThemeMode.SYSTEM }
-    private val _themeMode = MutableStateFlow(initialTheme)
 
-    private val _showDisclaimer = MutableStateFlow(true)
-    private val _showMenu = MutableStateFlow(false)
-    private val _activeInfoDialog = MutableStateFlow<InfoDialogType?>(null)
-    private val _toastMessage = MutableStateFlow<String?>(null)
+    private val hasSeenDisclaimer = prefs.getBoolean("key_has_seen_disclaimer", false)
 
-    val uiState: StateFlow<SayItUiState> = combine(
-        combine(
-            _text,
-            recorderManager.isRecording,
-            recorderManager.hasRecording,
-            recorderManager.isPlaying,
-            recorderManager.durationSeconds
-        ) { text, isRec, hasRec, isPlaying, duration ->
-            SayItUiState(
-                text = text,
-                isRecording = isRec,
-                hasRecording = hasRec,
-                isPlaying = isPlaying,
-                durationSeconds = duration
-            )
-        },
-        combine(
-            recorderManager.playbackProgress,
-            recorderManager.amplitudes,
-            recorderManager.volume,
-            _isReleasing,
-            _releaseStage
-        ) { progress, amps, vol, isReleasing, stage ->
-            PartialState2(progress, amps, vol, isReleasing, stage)
-        },
-        combine(
-            _sentText,
-            _sentHasAudio,
-            _sentDurationSeconds,
-            _sentTime,
-            _supportMessage
-        ) { sentText, sentAudio, sentDuration, sentTime, msg ->
-            PartialSentState(sentText, sentAudio, sentDuration, sentTime, msg)
-        },
-        combine(
-            _recipient,
-            _sentRecipient,
-            _showRecipientPicker,
-            _activeTriggerCategory,
-            _shakeTrigger
-        ) { recipient, sentRecipient, showPicker, cat, shake ->
-            PartialRecipientState(recipient, sentRecipient, showPicker, cat, shake)
-        },
-        combine(
-            _currentLanguage,
-            _themeMode,
-            _showDisclaimer,
-            _showMenu,
-            combine(_activeInfoDialog, _toastMessage) { d, t -> Pair(d, t) }
-        ) { lang, theme, showDisc, showMenu, dialogAndToast ->
-            PartialState4(lang, theme, showDisc, showMenu, dialogAndToast.first, dialogAndToast.second)
-        }
-    ) { s1, s2, sSent, sRec, s4 ->
-        s1.copy(
-            playbackProgress = s2.progress,
-            amplitudes = s2.amplitudes,
-            volume = s2.volume,
-            isReleasing = s2.isReleasing,
-            releaseStage = s2.stage,
-            sentText = sSent.sentText,
-            sentHasAudio = sSent.sentAudio,
-            sentDurationSeconds = sSent.sentDuration,
-            sentTime = sSent.sentTime,
-            supportMessage = sSent.msg,
-            recipient = sRec.recipient,
-            sentRecipient = sRec.sentRecipient,
-            showRecipientPicker = sRec.showPicker,
-            activeTriggerCategory = sRec.cat,
-            shakeTrigger = sRec.shake,
-            currentLanguage = s4.language,
-            themeMode = s4.themeMode,
-            showDisclaimer = s4.showDisc,
-            showMenu = s4.showMenu,
-            activeInfoDialog = s4.infoDialog,
-            toastMessage = s4.toast
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = SayItUiState(
+    // 6.3: Unified MutableStateFlow<SayItUiState> replacing nested combines and PartialStates
+    private val _uiState = MutableStateFlow(
+        SayItUiState(
             currentLanguage = initialLang,
-            recipient = defaultRecipient,
-            sentRecipient = defaultRecipient,
+            recipient = savedRecipient,
+            sentRecipient = savedRecipient,
             themeMode = initialTheme,
-            showDisclaimer = true
+            showDisclaimer = !hasSeenDisclaimer
         )
     )
+    val uiState: StateFlow<SayItUiState> = _uiState.asStateFlow()
+
+    private var releaseJob: Job? = null
 
     init {
         recorderManager.onAutoStopMaxDuration = {
             vibrateDevice(50)
             showToast(getStrings().maxDurationReached)
         }
+
+        // Collect recorder states into single _uiState
+        viewModelScope.launch {
+            recorderManager.isRecording.collect { rec -> _uiState.update { it.copy(isRecording = rec) } }
+        }
+        viewModelScope.launch {
+            recorderManager.hasRecording.collect { has -> _uiState.update { it.copy(hasRecording = has) } }
+        }
+        viewModelScope.launch {
+            recorderManager.isPlaying.collect { play -> _uiState.update { it.copy(isPlaying = play) } }
+        }
+        viewModelScope.launch {
+            recorderManager.durationSeconds.collect { dur -> _uiState.update { it.copy(durationSeconds = dur) } }
+        }
+        viewModelScope.launch {
+            recorderManager.playbackProgress.collect { prog -> _uiState.update { it.copy(playbackProgress = prog) } }
+        }
+        viewModelScope.launch {
+            recorderManager.amplitudes.collect { amps -> _uiState.update { it.copy(amplitudes = amps) } }
+        }
+        viewModelScope.launch {
+            recorderManager.volume.collect { vol -> _uiState.update { it.copy(volume = vol) } }
+        }
     }
 
-    fun getStrings(): SayItStrings = TranslationProvider.get(_currentLanguage.value)
+    fun getStrings(): SayItStrings = TranslationProvider.get(_uiState.value.currentLanguage)
 
     fun onTextChanged(newText: String) {
-        _text.value = newText
+        _uiState.update { it.copy(text = newText) }
     }
 
     fun setRecipient(newRecipient: String) {
         val trimmed = newRecipient.trim()
         if (trimmed.isNotEmpty()) {
-            _recipient.value = trimmed
+            _uiState.update { it.copy(recipient = trimmed, sentRecipient = trimmed) }
             prefs.edit().putString("key_recipient", trimmed).apply()
         }
     }
 
     fun openRecipientPicker() {
-        _showRecipientPicker.value = true
+        _uiState.update { it.copy(showRecipientPicker = true) }
     }
 
     fun closeRecipientPicker() {
-        _showRecipientPicker.value = false
+        _uiState.update { it.copy(showRecipientPicker = false) }
     }
 
     fun startRecording(hasPermission: Boolean) {
@@ -220,7 +153,7 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
         vibrateDevice(40)
         val started = recorderManager.startRecording()
         if (!started) {
-            showToast("Could not access microphone")
+            showToast(getStrings().micAccessError)
         }
     }
 
@@ -243,14 +176,15 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun releaseThought() {
-        if (_isReleasing.value) return
+        if (_uiState.value.isReleasing) return
 
-        val rawText = _text.value.trim()
+        val rawText = _uiState.value.text.trim()
         val hasText = rawText.isNotEmpty()
-        val hasAudio = recorderManager.hasRecording.value || recorderManager.isRecording.value
+        val wasRecording = recorderManager.isRecording.value
+        val hasAudio = recorderManager.hasRecording.value || wasRecording
 
         if (!hasText && !hasAudio) {
-            _shakeTrigger.value = System.currentTimeMillis()
+            _uiState.update { it.copy(shakeTrigger = System.currentTimeMillis()) }
             vibrateDevice(60)
             showToast(getStrings().emptyWarning)
             return
@@ -258,98 +192,223 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
 
         // 1. Precise trigger detection
         val category = TriggerSystem.detectCategory(rawText)
-        val message = TriggerSystem.getSupportMessage(category, _currentLanguage.value)
-        _activeTriggerCategory.value = category
-        _supportMessage.value = message
 
-        // 2. Prepare sent message snapshot
+        // 1.2: If CRISIS, do NOT dissolve or play thought-released animation.
+        // Show supportive CrisisSupportDialog and do not erase text.
+        if (category == TriggerCategory.CRISIS) {
+            if (wasRecording) {
+                recorderManager.stopRecording()
+            }
+            _uiState.update {
+                it.copy(
+                    activeTriggerCategory = TriggerCategory.CRISIS,
+                    showCrisisDialog = true
+                )
+            }
+            vibrateDevice(60)
+            return
+        }
+
+        performReleaseSequence(rawText, hasText, hasAudio, category)
+    }
+
+    private fun performReleaseSequence(
+        rawText: String,
+        hasText: Boolean,
+        hasAudio: Boolean,
+        category: TriggerCategory
+    ) {
+        val wasRecording = recorderManager.isRecording.value
+        val preStopDuration = recorderManager.durationSeconds.value
+        if (wasRecording) {
+            recorderManager.stopRecording()
+        }
+        recorderManager.pausePlayback()
+
+        val finalHasAudio = hasAudio && (recorderManager.hasRecording.value || wasRecording)
+        val finalDuration = if (finalHasAudio) {
+            maxOf(1, maxOf(preStopDuration, recorderManager.durationSeconds.value))
+        } else {
+            0
+        }
+
+        val message = TriggerSystem.getSupportMessage(category, _uiState.value.currentLanguage)
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
-        _sentText.value = if (hasText) rawText else null
-        _sentHasAudio.value = hasAudio
-        _sentDurationSeconds.value = recorderManager.durationSeconds.value
-        _sentTime.value = timeFormat
-        _sentRecipient.value = _recipient.value
+        val allowUndo = (category != TriggerCategory.CRISIS) && (finalHasAudio || rawText.length > 80)
 
-        // 3. Clear bottom input field immediately
-        _text.value = ""
+        _uiState.update {
+            it.copy(
+                activeTriggerCategory = category,
+                supportMessage = message,
+                sentText = if (hasText) rawText else null,
+                sentHasAudio = finalHasAudio,
+                sentDurationSeconds = finalDuration,
+                sentTime = timeFormat,
+                sentRecipient = it.recipient,
+                text = "", // Clear input field immediately
+                isReleasing = true,
+                releaseStage = 1,
+                canUndoRelease = allowUndo
+            )
+        }
 
         vibrateDevice(45)
 
-        viewModelScope.launch {
-            // Stop recorder & pause playback
-            recorderManager.stopRecording()
-            recorderManager.pausePlayback()
+        releaseJob?.cancel()
+        releaseJob = viewModelScope.launch {
+            val animScale = try {
+                android.provider.Settings.Global.getFloat(
+                    getApplication<Application>().contentResolver,
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1.0f
+                )
+            } catch (e: Exception) {
+                1.0f
+            }
 
-            _isReleasing.value = true
+            if (animScale == 0f) {
+                // 4.2: Fast 300ms fade when animations are disabled by user system setting
+                delay(150L)
+                recorderManager.wipeData()
+                _uiState.update { it.copy(releaseStage = 2, canUndoRelease = false) }
+                delay(150L)
+                wipeSentData(offerMindfulness = (category != TriggerCategory.CRISIS))
+                return@launch
+            }
 
             // Stage 1: Messenger bubble appears in the conversation area and stays for 2 seconds
-            _releaseStage.value = 1
-            delay(2000L) // Stays as a messenger bubble for 2 seconds
+            delay(2000L)
 
-            // Stage 2: Bubble smoothly dissolves into the void without clutter particles
-            _releaseStage.value = 2
+            // Stage 2: Permanently wipe audio & dissolve bubble smoothly into the void
+            recorderManager.wipeData()
+            _uiState.update { it.copy(releaseStage = 2, canUndoRelease = false) }
             delay(700L)
 
             // Stage 3: Peaceful supportive message manifests
-            _releaseStage.value = 3
+            _uiState.update { it.copy(releaseStage = 3) }
             delay(2400L)
 
             // Stage 4: Supportive message gently fades away
-            _releaseStage.value = 4
+            _uiState.update { it.copy(releaseStage = 4) }
             delay(500L)
 
             // Reset back to idle state with all memory permanently cleared
-            _sentText.value = null
-            _sentHasAudio.value = false
-            _sentDurationSeconds.value = 0
-            _sentTime.value = ""
-            recorderManager.wipeData()
-            _releaseStage.value = 0
-            _supportMessage.value = null
-            _isReleasing.value = false
+            // and 5.1: Offer optional mindfulness practice
+            wipeSentData(offerMindfulness = (category != TriggerCategory.CRISIS))
         }
     }
 
+    /**
+     * Allow undoing release of voice message or long text (>80 chars) during Stage 1.
+     */
+    fun undoRelease() {
+        val current = _uiState.value
+        if (!current.isReleasing || current.releaseStage != 1 || !current.canUndoRelease) return
+
+        releaseJob?.cancel()
+        releaseJob = null
+        vibrateDevice(25)
+
+        _uiState.update {
+            it.copy(
+                text = current.sentText ?: "",
+                isReleasing = false,
+                releaseStage = 0,
+                canUndoRelease = false,
+                sentText = null,
+                sentHasAudio = false,
+                sentDurationSeconds = 0,
+                sentTime = "",
+                supportMessage = null
+            )
+        }
+    }
+
+    private fun wipeSentData(offerMindfulness: Boolean = false) {
+        recorderManager.wipeData()
+        _uiState.update {
+            it.copy(
+                sentText = null,
+                sentHasAudio = false,
+                sentDurationSeconds = 0,
+                sentTime = "",
+                releaseStage = 0,
+                supportMessage = null,
+                isReleasing = false,
+                canUndoRelease = false,
+                showMindfulnessDialog = offerMindfulness
+            )
+        }
+    }
+
+    /**
+     * 4.2: Tapping the screen while isReleasing == true skips the animation
+     * and immediately wipes the ephemeral data.
+     */
+    fun skipReleaseAnimation() {
+        if (!_uiState.value.isReleasing) return
+        releaseJob?.cancel()
+        wipeSentData(offerMindfulness = false)
+    }
+
+    fun dismissCrisisDialog() {
+        _uiState.update { it.copy(showCrisisDialog = false) }
+    }
+
+    fun forceReleaseCrisis() {
+        _uiState.update { it.copy(showCrisisDialog = false) }
+        val rawText = _uiState.value.text.trim()
+        val hasText = rawText.isNotEmpty()
+        val hasAudio = recorderManager.hasRecording.value || recorderManager.isRecording.value
+        performReleaseSequence(rawText, hasText, hasAudio, TriggerCategory.CRISIS)
+    }
+
+    fun dismissMindfulnessDialog() {
+        _uiState.update { it.copy(showMindfulnessDialog = false) }
+    }
+
     fun setLanguage(lang: AppLanguage) {
-        _currentLanguage.value = lang
         prefs.edit().putString("key_language", lang.code).apply()
-        // If recipient was the default for previous language, update it
         val oldDefaults = listOf("В пустоту", "Ааламга", "Into the void")
-        if (_recipient.value in oldDefaults) {
-            val newDefault = when (lang) {
-                AppLanguage.KYRGYZ -> "Ааламга"
-                AppLanguage.RUSSIAN -> "В пустоту"
-                AppLanguage.ENGLISH -> "Into the void"
-            }
-            _recipient.value = newDefault
-            _sentRecipient.value = newDefault
+        val newDefault = when (lang) {
+            AppLanguage.KYRGYZ -> "Ааламга"
+            AppLanguage.RUSSIAN -> "В пустоту"
+            AppLanguage.ENGLISH -> "Into the void"
+        }
+        _uiState.update { current ->
+            val updatedRecipient = if (current.recipient in oldDefaults) newDefault else current.recipient
+            current.copy(
+                currentLanguage = lang,
+                recipient = updatedRecipient,
+                sentRecipient = updatedRecipient
+            )
         }
     }
 
     fun setThemeMode(mode: ThemeMode) {
-        _themeMode.value = mode
         prefs.edit().putString("key_theme", mode.name).apply()
+        _uiState.update { it.copy(themeMode = mode) }
     }
 
     fun dismissDisclaimer() {
-        _showDisclaimer.value = false
         prefs.edit().putBoolean("key_has_seen_disclaimer", true).apply()
+        _uiState.update { it.copy(showDisclaimer = false) }
     }
 
     fun openMenu() {
-        _showMenu.value = true
+        _uiState.update { it.copy(showMenu = true) }
     }
 
     fun closeMenu() {
-        _showMenu.value = false
+        _uiState.update { it.copy(showMenu = false) }
     }
 
     fun openInfoDialog(type: InfoDialogType) {
-        _activeInfoDialog.value = type
+        _uiState.update { it.copy(activeInfoDialog = type) }
     }
 
     fun closeInfoDialog() {
-        _activeInfoDialog.value = null
+        _uiState.update { it.copy(activeInfoDialog = null) }
     }
 
     fun shareApp() {
@@ -367,15 +426,15 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearToast() {
-        _toastMessage.value = null
+        _uiState.update { it.copy(toastMessage = null) }
     }
 
-    private fun showToast(msg: String) {
-        _toastMessage.value = msg
+    fun showToast(msg: String) {
+        _uiState.update { it.copy(toastMessage = msg) }
         viewModelScope.launch {
             delay(2500)
-            if (_toastMessage.value == msg) {
-                _toastMessage.value = null
+            if (_uiState.value.toastMessage == msg) {
+                _uiState.update { it.copy(toastMessage = null) }
             }
         }
     }
@@ -404,36 +463,3 @@ class SayItViewModel(application: Application) : AndroidViewModel(application) {
         recorderManager.wipeData()
     }
 }
-
-private data class PartialState2(
-    val progress: Float,
-    val amplitudes: List<Float>,
-    val volume: Float,
-    val isReleasing: Boolean,
-    val stage: Int
-)
-
-private data class PartialSentState(
-    val sentText: String?,
-    val sentAudio: Boolean,
-    val sentDuration: Int,
-    val sentTime: String,
-    val msg: String?
-)
-
-private data class PartialRecipientState(
-    val recipient: String,
-    val sentRecipient: String,
-    val showPicker: Boolean,
-    val cat: TriggerCategory,
-    val shake: Long
-)
-
-private data class PartialState4(
-    val language: AppLanguage,
-    val themeMode: ThemeMode,
-    val showDisc: Boolean,
-    val showMenu: Boolean,
-    val infoDialog: InfoDialogType?,
-    val toast: String?
-)

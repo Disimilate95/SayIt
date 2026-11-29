@@ -182,43 +182,45 @@ fun InfoDetailsDialog(
 
                         Spacer(modifier = Modifier.height(4.dp))
 
-                        // Action buttons row: "Написать команде" and "Закрыть"
+                        // Action buttons row: "Написать команде" (if enabled) and "Закрыть"
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = {
-                                    val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                                        data = Uri.parse("mailto:support@sayit.app")
-                                        putExtra(Intent.EXTRA_SUBJECT, "SayIt Support")
-                                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                                    }
-                                    try {
-                                        context.startActivity(emailIntent)
-                                    } catch (e: Exception) {
-                                        // Ignore
-                                    }
-                                },
-                                shape = RoundedCornerShape(24.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(50.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.MailOutline,
-                                    contentDescription = null,
-                                    tint = customColors.textPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = strings.supportWriteTeam,
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        color = customColors.textPrimary,
-                                        fontWeight = FontWeight.Bold
+                            if (com.example.model.SHOW_CONTACT_BUTTON) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
+                                            data = Uri.parse("mailto:${com.example.model.SUPPORT_EMAIL}")
+                                            putExtra(Intent.EXTRA_SUBJECT, "SayIt Support")
+                                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                                        }
+                                        try {
+                                            context.startActivity(emailIntent)
+                                        } catch (e: Exception) {
+                                            // Ignore
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(24.dp),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(50.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.MailOutline,
+                                        contentDescription = null,
+                                        tint = customColors.textPrimary,
+                                        modifier = Modifier.size(18.dp)
                                     )
-                                )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = strings.supportWriteTeam,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            color = customColors.textPrimary,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    )
+                                }
                             }
 
                             Button(
@@ -298,7 +300,7 @@ fun InfoDetailsDialog(
                         text = "✦ ${strings.poweredByText}",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = customColors.textMuted,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     )
                 }

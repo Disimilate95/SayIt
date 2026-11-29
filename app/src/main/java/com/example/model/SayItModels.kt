@@ -25,6 +25,10 @@ data class HotlineInfo(
     val subtitle: String
 )
 
+// TODO: У приложения пока нет собственного домена почты; при появлении рабочего ящика переключить SHOW_CONTACT_BUTTON = true
+const val SUPPORT_EMAIL = "support@sayit.app"
+const val SHOW_CONTACT_BUTTON = false
+
 data class SayItStrings(
     val appTitle: String,
     val recipientLabel: String,
@@ -67,6 +71,14 @@ data class SayItStrings(
     val maxDurationReached: String,
     val volumeLabel: String,
     val poweredByText: String,
+    val changeRecipient: String,
+    val clearText: String,
+    val close: String,
+    val undoRelease: String,
+    val micAccessError: String,
+    val recipientPrefix: String,
+    val voiceBubbleLabel: String,
+    val dissolveIn2Sec: String,
     val hotlines: List<HotlineInfo>
 )
 
@@ -74,15 +86,15 @@ object TranslationProvider {
     fun get(lang: AppLanguage): SayItStrings = when (lang) {
         AppLanguage.KYRGYZ -> SayItStrings(
             appTitle = "SayIt",
-            recipientLabel = "кимге — өзүңүз жазыңыз",
+            recipientLabel = "кимге — өзүңүз жазыңыз", // текшерүү носителем
             voidBadge = "ААЛАМГА",
             quietTitle = "Бул жерде азырынча тынч",
             quietSubtitle = "Ичиңиздеги ойду же сезимди жазыңыз же үн менен айтыңыз, анан коё бериңиз. Билдирүү өзү жок болот.",
             placeholder = "Ичиңдегини үн чыгарып айт...\nбир эле сөз болсо да, кыйкырык болсо да.",
             hintText = "Бул жерде баары убактылуу. Каалаганыңызды жазып, анан бошотуңуз.",
-            releaseButton = "Отпустить",
-            thoughtReleased = "Мысль отпущена ✨",
-            recording = "запись",
+            releaseButton = "Коё берүү", // текшерүү носителем
+            thoughtReleased = "Ой коё берилди ✨", // текшерүү носителем
+            recording = "жаздыруу",
             recordVoice = "Үн жаздыруу",
             stopRecording = "Токтотуу",
             play = "Угуу",
@@ -90,8 +102,8 @@ object TranslationProvider {
             rerecord = "Кайра жаздыруу",
             deleteRecording = "Өчүрүү",
             emptyWarning = "Адегенде бир нерсе жазыңыз же үн жаздырыңыз",
-            disclaimerTitle = "Дисклеймер",
-            disclaimerBody = "SayIt медициналык, психологиялык же психотерапиялык жардам болуп саналбайт.\n\nСиз жазган же жаздырган нерселердин бардыгы ушул түзмөктө гана сакталат жана «Отпустить» баскычын баскандан кийин толугу менен жок болот.\n\nБиз сиздин ойлоруңузду эч жакка сактабайбыз. Мында аккаунттар жана тарых жок.",
+            disclaimerTitle = "Эскертүү",
+            disclaimerBody = "SayIt медициналык, психологиялык же психотерапиялык жардам болуп саналбайт.\n\nСиз жазган же жаздырган нерселердин бардыгы ушул түзмөктө гана сакталат жана «Коё берүү» баскычын баскандан кийин толугу менен жок болот.\n\nБиз сиздин ойлоруңузду эч жакка сактабайбыз. Мында аккаунттар жана тарых жок.",
             disclaimerButton = "Түшүнүктүү, баштайбыз",
             menuTitle = "Меню",
             languageLabel = "Тил",
@@ -100,26 +112,34 @@ object TranslationProvider {
             themeLight = "Жарык",
             themeDark = "Күңүрт",
             howToUse = "Кантип колдонуу керек",
-            howToUseBody = "1. Ичиңиздеги ойду же сезимди жазыңыз же үн менен жаздырыңыз.\n\n2. «Отпустить» баскычын басыңыз же облачкону өйдө карай сүрүңүз.\n\n3. Сиздин оюңуз ааламга сиңип, эс тутумдан толугу менен өчөт.",
-            aboutApp = "SayIt — одна задача",
-            aboutAppBody = "Написать или проговорить то, что не можешь сказать вслух — воображаемому адресату — и отпустить это. Сообщение растворяется через пару секунд.\n\nНикакого сохранения, истории, аккаунтов, аналитики.\n\nНапиши — и отпусти.\n\nДля людей 18–40 с высокой тревожностью и склонностью к руминации — тем, кто часто «проглатывает» слова.",
+            howToUseBody = "1. Ичиңиздеги ойду же сезимди жазыңыз же үн менен жаздырыңыз.\n\n2. «Коё берүү» баскычын басыңыз же облачкону өйдө карай сүрүңүз.\n\n3. Сиздин оюңуз ааламга сиңип, эс тутумдан толугу менен өчөт.",
+            aboutApp = "SayIt — жалгыз максат", // текшерүү носителем
+            aboutAppBody = "Ичиңиздеги айта албаган сөздөрдү — элестүү дарекке — жазып же үн менен айтып, коё берүү. Билдирүү бир нече секундда жок болот.\n\nЭч нерсе сакталбайт, тарых, аккаунттар жана аналитика жок.\n\nЖаз — жана коё бер.", // текшерүү носителем
             support = "Психологиялык колдоо",
             supportIntro = "Эгер ичиңизде оор болуп жатса жана кетпей жатса — уга алган адам менен сүйлөшүңүз.",
             supportQuote = "Кээде «коё берүү» — бул жардам суроо жөнүндө дагы. Сиз буга толук укуктуусуз.",
-            supportWriteTeam = "Написать команде",
-            closeButton = "Закрыть",
+            supportWriteTeam = "Командага жазуу", // текшерүү носителем
+            closeButton = "Жабуу", // текшерүү носителем
             shareApp = "Колдонмо менен бөлүшүү",
             shareContent = "SayIt — ичиңдеги ойду коё берүүчү тынч мейкиндик.",
             micPermissionRequired = "Үн жаздыруу үчүн микрофонго уруксат керек",
             maxDurationReached = "Максималдуу убакыт бүттү (2 мүнөт)",
             volumeLabel = "Үн деңгээли",
             poweredByText = "SayIt Ephemeral Space",
+            changeRecipient = "Даректи өзгөртүү",
+            clearText = "Тазалоо",
+            close = "Жабуу",
+            undoRelease = "Артка кайтаруу",
+            micAccessError = "Микрофонго жетүү мүмкүн болгон жок",
+            recipientPrefix = "Кимге:",
+            voiceBubbleLabel = "• Үн билдирүү",
+            dissolveIn2Sec = "✦ 2 секундда биротоло жок болот",
+            // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
-                HotlineInfo("112", "Экстренные службы", "полиция, пожарные, скорая"),
-                HotlineInfo("114", "Служба спасения (МЧС)", "спасатели МЧС"),
-                HotlineInfo("116", "Скорая помощь", "неотложная помощь"),
-                HotlineInfo("114", "«Дети Кыргызстана» — линия доверия", "для детей и подростков, бесплатно и анонимно"),
-                HotlineInfo("iasp.info", "Международная ассоциация по предотвращению суицидов", "если нужен номер другой страны")
+                HotlineInfo("112", "112 — Бирдиктүү куткаруу кызматы", "Өзгөчө кырдаал: куткаруучулар, тез жардам, милиция"),
+                HotlineInfo("111", "111 — Ишеним телефону (психологиялык жардам)", "Акысыз, күнү-түнү жана анонимдүү"),
+                HotlineInfo("102", "102 — Милиция", "Коопсуздук жана укук коргоо кызматы"),
+                HotlineInfo("iasp.info", "Эл аралык жардам (IASP)", "Дүйнө жүзү боюнча кризистик борборлордун тизмеси")
             )
         )
         AppLanguage.RUSSIAN -> SayItStrings(
@@ -164,12 +184,20 @@ object TranslationProvider {
             maxDurationReached = "Достигнут лимит записи (2 минуты)",
             volumeLabel = "Громкость",
             poweredByText = "SayIt Ephemeral Space",
+            changeRecipient = "Изменить адресата",
+            clearText = "Очистить текст",
+            close = "Закрыть",
+            undoRelease = "Отменить",
+            micAccessError = "Не удалось получить доступ к микрофону",
+            recipientPrefix = "Кому:",
+            voiceBubbleLabel = "• Голосовое",
+            dissolveIn2Sec = "✦ Растворится навсегда через 2 сек",
+            // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
-                HotlineInfo("112", "Экстренные службы", "полиция, пожарные, скорая"),
-                HotlineInfo("114", "Служба спасения (МЧС)", "спасатели МЧС"),
-                HotlineInfo("116", "Скорая помощь", "неотложная помощь"),
-                HotlineInfo("114", "«Дети Кыргызстана» — линия доверия", "для детей и подростков, бесплатно и анонимно"),
-                HotlineInfo("iasp.info", "Международная ассоциация по предотвращению суицидов", "если нужен номер другой страны")
+                HotlineInfo("112", "112 — Единая служба спасения", "Экстренная помощь: спасатели, скорая, полиция"),
+                HotlineInfo("111", "111 — Линия доверия и психологической помощи", "Бесплатно, круглосуточно и анонимно"),
+                HotlineInfo("102", "102 — Милиция", "Правоохранительные органы и экстренная безопасность"),
+                HotlineInfo("iasp.info", "Международная помощь (IASP)", "База доверенных кризисных линий по всему миру")
             )
         )
         AppLanguage.ENGLISH -> SayItStrings(
@@ -214,12 +242,20 @@ object TranslationProvider {
             maxDurationReached = "Maximum recording duration reached (2 minutes)",
             volumeLabel = "Volume",
             poweredByText = "SayIt Ephemeral Space",
+            changeRecipient = "Change recipient",
+            clearText = "Clear text",
+            close = "Close",
+            undoRelease = "Undo",
+            micAccessError = "Could not access microphone",
+            recipientPrefix = "To:",
+            voiceBubbleLabel = "• Voice",
+            dissolveIn2Sec = "✦ Dissolves forever in 2 sec",
+            // ВНИМАНИЕ: Проверить актуальность номеров перед релизом.
             hotlines = listOf(
-                HotlineInfo("112", "Emergency Services", "Police, fire, ambulance"),
-                HotlineInfo("114", "Rescue Service", "Emergency rescue responders"),
-                HotlineInfo("116", "Medical Emergency", "Immediate medical assistance"),
-                HotlineInfo("114", "Youth Helpline", "Free and anonymous support line"),
-                HotlineInfo("iasp.info", "International Suicide Prevention", "Find helplines by country")
+                HotlineInfo("112", "112 — Emergency Services", "General emergency: rescue, medical, police"),
+                HotlineInfo("111", "111 — Psychological Helpline", "Free, confidential, and 24/7 mental support"),
+                HotlineInfo("102", "102 — Police", "Law enforcement and emergency safety"),
+                HotlineInfo("iasp.info", "International Support (IASP)", "Global directory of verified crisis centers")
             )
         )
     }

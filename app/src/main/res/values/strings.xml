@@ -1,3 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SayIt</string>
+    <string name="quick_tile_label">SayIt</string>
+    <string name="shortcut_express_short">Speak Out</string>
+    <string name="shortcut_express_long">Speak out in SayIt</string>
+
+    <string name="recipient_label">to — write yourself</string>
+    <string name="void_badge">INTO THE VOID</string>
+    <string name="quiet_title">It\'s quiet here</string>
+    <string name="quiet_subtitle">Write or record what you keep inside, then let it go. The message will dissolve on its own.</string>
+    <string name="placeholder">Speak out what you keep inside…\neven a single word, even a scream.</string>
+    <string name="hint_text">Everything here is ephemeral. Express yourself and let it go.</string>
+    <string name="release_button">Release</string>
+    <string name="thought_released">Thought released ✨</string>
+    <string name="recording">recording</string>
+    <string name="record_voice">Record voice</string>
+    <string name="stop_recording">Stop</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="rerecord">Re-record</string>
+    <string name="delete_recording">Delete</string>
+    <string name="empty_warning">Write or record something first…</string>
+    <string name="disclaimer_title">Disclaimer</string>
+    <string name="disclaimer_body">SayIt is not medical, psychological, or psychotherapeutic assistance.\n\nEverything you write or record exists only on this device and vanishes completely after pressing \"Release\".\n\nWe never store your thoughts anywhere. There are no accounts and no history.</string>
+    <string name="disclaimer_button">Understood, let\'s start</string>
+    <string name="menu_title">Menu</string>
+    <string name="language_label">Language</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="how_to_use">How to use</string>
+    <string name="how_to_use_body">1. Type or speak whatever thoughts, worries, or burdens you carry.\n\n2. Tap \"Release\" or swipe up on the cloud bubble.\n\n3. Watch it dissipate into peace. Everything is permanently erased.</string>
+    <string name="about_app">SayIt — Single Purpose</string>
+    <string name="about_app_body">Write or speak what you couldn\'t say aloud — to an imaginary recipient — and let it go. The message dissolves in moments.\n\nNo saving, no history, no accounts, no trackers.\n\nWrite — and release.\n\nFor anyone holding words inside or struggling with rumination.</string>
+    <string name="support">Support</string>
+    <string name="support_intro">If heaviness lingers within — speak to someone who knows how to listen.</string>
+    <string name="support_quote">Sometimes \"letting go\" is also about asking for help aloud. You have every right to do so.</string>
+    <string name="support_write_team">Contact team</string>
+    <string name="close_button">Close</string>
+    <string name="share_app">Share app</string>
+    <string name="share_content">SayIt — a quiet and safe space to express and release your thoughts.</string>
+    <string name="mic_permission_required">Microphone access is required to record voice</string>
+    <string name="max_duration_reached">Recording limit reached (2 minutes)</string>
+    <string name="volume_label">Volume</string>
+    <string name="change_recipient">Change recipient</string>
+    <string name="clear_text">Clear</string>
+    <string name="close">Close</string>
+
+    <plurals name="characters_count">
+        <item quantity="one">%d character</item>
+        <item quantity="other">%d characters</item>
+    </plurals>
 </resources>

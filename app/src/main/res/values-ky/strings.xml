@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SayIt</string>
+    <string name="quick_tile_label">SayIt</string>
+    <string name="shortcut_express_short">Сүйлөп чыгуу</string>
+    <string name="shortcut_express_long">SayIt аркылуу сүйлөп чыгуу</string>
+
+    <string name="recipient_label">кимге — өзүңүз жазыңыз</string>
+    <string name="void_badge">ААЛАМГА</string>
+    <string name="quiet_title">Бул жер азырынча тынч</string>
+    <string name="quiet_subtitle">Ичиңиздеги ойду жазыңыз же үн менен жаздырыңыз — анан коё бериңиз. Билдирүү өзү өчүп калат.</string>
+    <string name="placeholder">Ичиңизде сакталып калган нерсени айтыңыз…\nбир сөз болсо да, кыйкырык болсо да.</string>
+    <string name="hint_text">Бул жерде баары убактылуу. Каалаганыңызды жазып, анан бошотуңуз.</string>
+    <string name="release_button">Коё берүү</string>
+    <string name="thought_released">Ой коё берилди ✨</string>
+    <string name="recording">үн жазуу</string>
+    <string name="record_voice">Үн жаздыруу</string>
+    <string name="stop_recording">Токтотуу</string>
+    <string name="play">Угуу</string>
+    <string name="pause">Тыным</string>
+    <string name="rerecord">Кайра жазуу</string>
+    <string name="delete_recording">Өчүрүү</string>
+    <string name="empty_warning">Адегенде бир нерсе жазыңыз же айтыңыз…</string>
+    <string name="disclaimer_title">Эскертүү</string>
+    <string name="disclaimer_body">SayIt медициналык же психотерапиялык жардам болуп саналбайт.\n\nЖазган же айткан бардык нерселер ушул гана түзмөктө сакталат жана «Коё берүү» баскычын баскандан кийин толугу менен өчөт.\n\nБиз ойлоруңузду эч жакка сактабайбыз. Аккаунттар же тарых жок.</string>
+    <string name="disclaimer_button">Түшүнүктүү, баштайлы</string>
+    <string name="menu_title">Меню</string>
+    <string name="language_label">Тил</string>
+    <string name="theme_label">Тема</string>
+    <string name="theme_system">Системдик</string>
+    <string name="theme_light">Жарык</string>
+    <string name="theme_dark">Караңгы</string>
+    <string name="how_to_use">Кантип колдонуу керек</string>
+    <string name="how_to_use_body">1. Ойлоруңузду, капаңызды же таарынычыңызды текст менен жазыңыз же микрофонго сүйлөңүз.\n\n2. «Коё берүү» баскычын басыңыз же булутчаны өйдө сүрүңүз.\n\n3. Билдирүү акырындык менен өчүп кетет. Эч кандай из калбайт.</string>
+    <string name="about_app">SayIt — жалгыз максат</string>
+    <string name="about_app_body">Үн чыгарып айта албаган нерсени — кыялыңыздагы адресатка жазыңыз же айтыңыз — анан коё бериңиз. Билдирүү бир нече секунддан кийин өчүп калат.\n\nСактоо, тарых, аккаунттар же аналитика жок.\n\nЖазыңыз — жана коё бериңиз.\n\nИчинде сөзүн сактап жүргөндөр жана руминацияга жакын адамдар үчүн.</string>
+    <string name="support">Колдоо</string>
+    <string name="support_intro">Эгер ичиңиз көптөн бери оор болуп жатса — уга билген адам менен сүйлөшүңүз.</string>
+    <string name="support_quote">Кээде «коё берүү» — бул жардам суроо да болуп саналат. Сиз буга толук укуктуусуз.</string>
+    <string name="support_write_team">Командага жазуу</string>
+    <string name="close_button">Жабуу</string>
+    <string name="share_app">Колдонмо менен бөлүшүү</string>
+    <string name="share_content">SayIt — ичиңизди бошотуп, ойлорду коё берүүчү тынч жай.</string>
+    <string name="mic_permission_required">Үн жаздыруу үчүн микрофонго уруксат керек</string>
+    <string name="max_duration_reached">Максималдуу убакыт бүттү (2 мүнөт)</string>
+    <string name="volume_label">Үн деңгээли</string>
+    <string name="change_recipient">Даректи өзгөртүү</string>
+    <string name="clear_text">Тазалоо</string>
+    <string name="close">Жабуу</string>
+
+    <plurals name="characters_count">
+        <item quantity="one">%d белги</item>
+        <item quantity="other">%d белги</item>
+    </plurals>
+</resources>

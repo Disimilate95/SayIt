@@ -21,11 +21,14 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,8 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -95,7 +100,7 @@ fun MenuSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
+                        contentDescription = strings.close,
                         tint = customColors.textPrimary
                     )
                 }
@@ -185,6 +190,93 @@ fun MenuSheet(
                 }
             }
 
+            // 5.2: Evening Reminder Section
+            val context = androidx.compose.ui.platform.LocalContext.current
+            var reminderEnabled by androidx.compose.runtime.remember {
+                androidx.compose.runtime.mutableStateOf(
+                    com.example.notification.EveningReminderManager.isEnabled(context)
+                )
+            }
+            val reminderTime = com.example.notification.EveningReminderManager.getTime(context)
+
+            val reminderTitle = when (currentLanguage) {
+                AppLanguage.KYRGYZ -> "Кечки эскертүү"
+                AppLanguage.RUSSIAN -> "Вечернее напоминание"
+                AppLanguage.ENGLISH -> "Evening reminder"
+            }
+            val reminderDesc = when (currentLanguage) {
+                AppLanguage.KYRGYZ -> "${String.format("%02d:%02d", reminderTime.first, reminderTime.second)} • Бир нерсени коё бергиңиз келеби?"
+                AppLanguage.RUSSIAN -> "${String.format("%02d:%02d", reminderTime.first, reminderTime.second)} • «Хочешь что-то отпустить?»"
+                AppLanguage.ENGLISH -> "${String.format("%02d:%02d", reminderTime.first, reminderTime.second)} • \"Want to let something go?\""
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(customColors.pillBackground)
+                    .border(1.dp, customColors.pillBorder, RoundedCornerShape(16.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(customColors.releaseButtonColor.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Notifications,
+                            contentDescription = null,
+                            tint = customColors.releaseButtonColor,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    Column {
+                        Text(
+                            text = reminderTitle,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = customColors.textPrimary,
+                                fontSize = 14.sp
+                            )
+                        )
+                        Text(
+                            text = reminderDesc,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = customColors.textMuted,
+                                fontSize = 12.sp
+                            )
+                        )
+                    }
+                }
+
+                Switch(
+                    checked = reminderEnabled,
+                    onCheckedChange = { isChecked ->
+                        reminderEnabled = isChecked
+                        com.example.notification.EveningReminderManager.setReminder(
+                            context = context,
+                            enabled = isChecked,
+                            hour = reminderTime.first,
+                            minute = reminderTime.second
+                        )
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = customColors.releaseButtonColor
+                    )
+                )
+            }
+
             HorizontalDivider(
                 color = customColors.cardBorder,
                 thickness = 1.dp,
@@ -255,7 +347,7 @@ fun MenuSheet(
                     text = "100% Offline & Ephemeral • Zero Tracking",
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = customColors.textSecondary,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium
                     )
                 )

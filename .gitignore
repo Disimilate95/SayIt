@@ -16,3 +16,10 @@
 local.properties
 .env
 debug.keystore
+*.keystore
+*.jks
+SayIt.apk
+*.apk
+.aistudio/
+public/assets/aistudio/
+

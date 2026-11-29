@@ -49,6 +49,7 @@ class AudioRecorderManager(private val context: Context) {
     val amplitudes: StateFlow<List<Float>> = _amplitudes.asStateFlow()
 
     var onAutoStopMaxDuration: (() -> Unit)? = null
+    private var recordingStartTimeMs: Long = 0L
 
     fun startRecording(): Boolean {
         wipeData()
@@ -75,6 +76,7 @@ class AudioRecorderManager(private val context: Context) {
             recorder.start()
 
             mediaRecorder = recorder
+            recordingStartTimeMs = System.currentTimeMillis()
             _isRecording.value = true
             _durationSeconds.value = 0
             _amplitudes.value = List(28) { 0.15f }
@@ -121,8 +123,14 @@ class AudioRecorderManager(private val context: Context) {
     }
 
     fun stopRecording() {
+        if (mediaRecorder == null && !_isRecording.value) {
+            return
+        }
+
         sampleJob?.cancel()
         sampleJob = null
+        val elapsedSeconds = ((System.currentTimeMillis() - recordingStartTimeMs) / 1000L).toInt()
+
         try {
             mediaRecorder?.stop()
         } catch (e: Exception) {
@@ -137,10 +145,15 @@ class AudioRecorderManager(private val context: Context) {
             _isRecording.value = false
         }
 
-        if (tempFile != null && tempFile!!.exists() && tempFile!!.length() > 0) {
+        val file = tempFile
+        if (file != null && file.exists() && file.length() > 0) {
             _hasRecording.value = true
+            if (_durationSeconds.value <= 0) {
+                _durationSeconds.value = maxOf(1, elapsedSeconds)
+            }
         } else {
             _hasRecording.value = false
+            _durationSeconds.value = 0
         }
     }
 
@@ -154,7 +167,7 @@ class AudioRecorderManager(private val context: Context) {
 
     fun startPlayback() {
         val file = tempFile ?: return
-        if (!file.exists()) return
+        if (!file.exists() || file.length() == 0L) return
 
         try {
             if (mediaPlayer == null) {
@@ -162,10 +175,27 @@ class AudioRecorderManager(private val context: Context) {
                 player.setDataSource(file.absolutePath)
                 player.prepare()
                 player.setVolume(_volume.value, _volume.value)
-                player.setOnCompletionListener {
+                player.setOnCompletionListener { mp ->
                     _isPlaying.value = false
                     _playbackProgress.value = 0f
                     playbackJob?.cancel()
+                    try {
+                        mp.seekTo(0)
+                    } catch (_: Exception) {
+                    }
+                }
+                player.setOnErrorListener { mp, _, _ ->
+                    _isPlaying.value = false
+                    _playbackProgress.value = 0f
+                    playbackJob?.cancel()
+                    try {
+                        mp.release()
+                    } catch (_: Exception) {
+                    }
+                    if (mediaPlayer === mp) {
+                        mediaPlayer = null
+                    }
+                    true
                 }
                 mediaPlayer = player
             }
@@ -175,13 +205,20 @@ class AudioRecorderManager(private val context: Context) {
             startPlaybackTracker()
         } catch (e: Exception) {
             Log.e("AudioRecorderManager", "Playback error: ${e.message}", e)
+            try {
+                mediaPlayer?.release()
+            } catch (_: Exception) {
+            }
+            mediaPlayer = null
             _isPlaying.value = false
         }
     }
 
     fun pausePlayback() {
         try {
-            mediaPlayer?.pause()
+            if (mediaPlayer?.isPlaying == true) {
+                mediaPlayer?.pause()
+            }
         } catch (e: Exception) {
             Log.w("AudioRecorderManager", "Pause error: ${e.message}")
         }
@@ -194,11 +231,17 @@ class AudioRecorderManager(private val context: Context) {
         playbackJob = scope.launch {
             while (isActive && _isPlaying.value) {
                 val player = mediaPlayer
-                if (player != null && player.isPlaying) {
-                    val current = player.currentPosition
-                    val duration = player.duration
-                    if (duration > 0) {
-                        _playbackProgress.value = current.toFloat() / duration.toFloat()
+                if (player != null) {
+                    try {
+                        if (player.isPlaying) {
+                            val current = player.currentPosition
+                            val duration = player.duration
+                            if (duration > 0) {
+                                _playbackProgress.value = (current.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+                            }
+                        }
+                    } catch (_: Exception) {
+                        break
                     }
                 }
                 delay(80)

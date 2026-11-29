@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.model.AppLanguage
+import com.example.model.CustomRecipientsManager
 import com.example.ui.theme.LocalSayItColors
 
 data class RecipientPreset(
@@ -77,13 +81,20 @@ fun RecipientPickerDialog(
     onRecipientSelected: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     val customColors = LocalSayItColors.current
     val scrollState = rememberScrollState()
+
+    val pinnedList = remember {
+        mutableStateListOf<String>().apply {
+            addAll(CustomRecipientsManager.getPinnedRecipients(context))
+        }
+    }
 
     var selectedRecipient by remember { mutableStateOf(currentRecipient) }
     var customInputText by remember {
         mutableStateOf(
-            if (RECIPIENT_PRESETS.none { it.getLabel(currentLanguage) == currentRecipient }) {
+            if (RECIPIENT_PRESETS.none { it.getLabel(currentLanguage) == currentRecipient } && currentRecipient !in pinnedList) {
                 currentRecipient
             } else ""
         )
@@ -104,7 +115,19 @@ fun RecipientPickerDialog(
     val customPlaceholder = when (currentLanguage) {
         AppLanguage.KYRGYZ -> "Өз вариантыңыз (мисалы: Апама, Жакыныма)..."
         AppLanguage.RUSSIAN -> "Свой вариант (например: Маме, Сергею)..."
-        AppLanguage.ENGLISH -> "Custom name (e.g. Mom, Alex, The Universe)..."
+        AppLanguage.ENGLISH -> "Custom name (e.g. Mom, Alex)..."
+    }
+
+    val pinText = when (currentLanguage) {
+        AppLanguage.KYRGYZ -> "Бекемдөө"
+        AppLanguage.RUSSIAN -> "Закрепить"
+        AppLanguage.ENGLISH -> "Pin"
+    }
+
+    val pinnedTitle = when (currentLanguage) {
+        AppLanguage.KYRGYZ -> "Бекемделген адресаттар (макс. 3):"
+        AppLanguage.RUSSIAN -> "Закреплённые адресаты (до 3):"
+        AppLanguage.ENGLISH -> "Pinned recipients (up to 3):"
     }
 
     val applyButtonText = when (currentLanguage) {
@@ -171,13 +194,18 @@ fun RecipientPickerDialog(
                         )
                     }
 
+                    val closeDesc = when (currentLanguage) {
+                        AppLanguage.KYRGYZ -> "Жабуу"
+                        AppLanguage.RUSSIAN -> "Закрыть"
+                        AppLanguage.ENGLISH -> "Close"
+                    }
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.size(32.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
+                            contentDescription = closeDesc,
                             tint = customColors.textSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -193,7 +221,88 @@ fun RecipientPickerDialog(
                     )
                 )
 
-                // Chips FlowRow
+                // 4.5: Pinned custom recipients (up to 3)
+                if (pinnedList.isNotEmpty()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = pinnedTitle,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = customColors.textSecondary,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.sp
+                            )
+                        )
+
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            pinnedList.forEach { pinned ->
+                                val isSelected = selectedRecipient == pinned && customInputText.isEmpty()
+
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(
+                                            if (isSelected) customColors.releaseButtonColor
+                                            else customColors.pillBackground
+                                        )
+                                        .border(
+                                            1.dp,
+                                            if (isSelected) customColors.releaseButtonColor else customColors.pillBorder,
+                                            RoundedCornerShape(18.dp)
+                                        )
+                                        .padding(start = 10.dp, end = 6.dp, top = 6.dp, bottom = 6.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        modifier = Modifier.clickable {
+                                            selectedRecipient = pinned
+                                            customInputText = ""
+                                        }
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.PushPin,
+                                            contentDescription = null,
+                                            tint = if (isSelected) Color.White else customColors.releaseButtonColor,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = pinned,
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                color = if (isSelected) Color.White else customColors.textPrimary,
+                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                fontSize = 12.5.sp
+                                            )
+                                        )
+                                    }
+
+                                    // Unpin button
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Unpin",
+                                        tint = if (isSelected) Color.White.copy(alpha = 0.8f) else customColors.textMuted,
+                                        modifier = Modifier
+                                            .padding(start = 4.dp)
+                                            .size(16.dp)
+                                            .clickable {
+                                                CustomRecipientsManager.unpinRecipient(context, pinned)
+                                                pinnedList.remove(pinned)
+                                            }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Preset Chips FlowRow
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -250,7 +359,7 @@ fun RecipientPickerDialog(
                     }
                 }
 
-                // Custom text input
+                // Custom text input with Pin feature (4.5)
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -267,41 +376,87 @@ fun RecipientPickerDialog(
                         )
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(customColors.inputBackground)
-                            .border(1.dp, customColors.inputBorder, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 14.dp, vertical = 11.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        BasicTextField(
-                            value = customInputText,
-                            onValueChange = {
-                                customInputText = it
-                                if (it.isNotBlank()) {
-                                    selectedRecipient = it.trim()
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(customColors.inputBackground)
+                                .border(1.dp, customColors.inputBorder, RoundedCornerShape(16.dp))
+                                .padding(horizontal = 14.dp, vertical = 11.dp)
+                        ) {
+                            BasicTextField(
+                                value = customInputText,
+                                onValueChange = {
+                                    customInputText = it
+                                    if (it.isNotBlank()) {
+                                        selectedRecipient = it.trim()
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                    color = customColors.textPrimary,
+                                    fontSize = 14.sp
+                                ),
+                                cursorBrush = SolidColor(customColors.releaseButtonColor),
+                                decorationBox = { innerTextField ->
+                                    if (customInputText.isEmpty()) {
+                                        Text(
+                                            text = customPlaceholder,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                color = customColors.textMuted,
+                                                fontSize = 13.5.sp
+                                            )
+                                        )
+                                    }
+                                    innerTextField()
                                 }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(
-                                color = customColors.textPrimary,
-                                fontSize = 14.sp
-                            ),
-                            cursorBrush = SolidColor(customColors.releaseButtonColor),
-                            decorationBox = { innerTextField ->
-                                if (customInputText.isEmpty()) {
+                            )
+                        }
+
+                        // Pin button
+                        if (customInputText.isNotBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(customColors.pillBackground)
+                                    .border(1.dp, customColors.pillBorder, RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        val trimmed = customInputText.trim()
+                                        if (trimmed.isNotEmpty()) {
+                                            CustomRecipientsManager.pinRecipient(context, trimmed)
+                                            pinnedList.clear()
+                                            pinnedList.addAll(CustomRecipientsManager.getPinnedRecipients(context))
+                                        }
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 11.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PushPin,
+                                        contentDescription = pinText,
+                                        tint = customColors.releaseButtonColor,
+                                        modifier = Modifier.size(15.dp)
+                                    )
                                     Text(
-                                        text = customPlaceholder,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            color = customColors.textMuted,
-                                            fontSize = 13.5.sp
+                                        text = pinText,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            color = customColors.releaseButtonColor,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 12.sp
                                         )
                                     )
                                 }
-                                innerTextField()
                             }
-                        )
+                        }
                     }
                 }
 
