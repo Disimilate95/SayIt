@@ -18,8 +18,8 @@ local.properties
 debug.keystore
 *.keystore
 *.jks
-SayIt.apk
 *.apk
+!SayIt.apk
 .aistudio/
 public/assets/aistudio/
 

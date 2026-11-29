@@ -25,8 +25,18 @@ echo Проверьте, включена ли "Отладка по USB" в на
 echo (Настройки -> Для разработчиков -> Отладка по USB).
 echo.
 
-echo Установка SayIt.apk на телефон...
-adb install -r "%~dp0SayIt.apk"
+set "APK_PATH=%~dp0SayIt.apk"
+if not exist "%APK_PATH%" (
+    set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-debug.apk"
+)
+if not exist "%APK_PATH%" (
+    echo [!] APK файл не найден. Сначала соберите проект: gradle assembleDebug
+    pause
+    exit /b 1
+)
+
+echo Установка "%APK_PATH%" на телефон...
+adb install -r "%APK_PATH%"
 
 if %ERRORLEVEL% equ 0 (
     echo.
@@ -34,7 +44,7 @@ if %ERRORLEVEL% equ 0 (
     echo [УСПЕХ] Приложение SayIt успешно установлено на телефон!
     echo ========================================================
     echo Запуск приложения...
-    adb shell monkey -p com.aistudio.sayit.kxmpzq -c android.intent.category.LAUNCHER 1 >nul 2>nul
+    adb shell monkey -p com.aistudio.sayit.mindfree -c android.intent.category.LAUNCHER 1 >nul 2>nul
 ) else (
     echo.
     echo [ОШИБКА] Не удалось установить приложение через ADB.

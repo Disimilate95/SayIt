@@ -42,4 +42,4 @@ echo "========================================================"
 echo "[УСПЕХ] SayIt успешно установлено на ваше устройство!"
 echo "========================================================"
 echo "Запуск приложения..."
-adb shell monkey -p com.aistudio.sayit.kxmpzq -c android.intent.category.LAUNCHER 1 || true
+adb shell monkey -p com.aistudio.sayit.mindfree -c android.intent.category.LAUNCHER 1 || true
